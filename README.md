@@ -10,11 +10,11 @@ python similar_champions.py "Lee Sin"
 
 ```
     name herotype              role  distance
- Ambessa  Fighter Diver, Skirmisher     21.66
-     Zed Assassin          Assassin     26.11
-Xin Zhao  Fighter             Diver     26.40
- Hecarim  Fighter             Diver     28.24
-  Rengar Assassin   Assassin, Diver     28.25
+ Ambessa  Fighter Diver, Skirmisher     15.08
+     Zed Assassin          Assassin     18.50
+   Viego  Fighter        Skirmisher     27.28
+  Rengar Assassin   Assassin, Diver     27.42
+Xin Zhao  Fighter             Diver     27.83
 ```
 
 A smaller distance means a more similar champion. Names are matched loosely, so `"Lee Sin"`, `"leesin"` and `"Kha'Zix"` all work, and a misspelled name returns suggestions. Use `-n` to change how many champions are listed.
@@ -48,7 +48,8 @@ The dataset is already in the repository. To open the analysis, run `jupyter not
 |---|---|
 | `similar_champions.py` | Data preparation, model, recommendations and command line |
 | `code.ipynb` | Exploratory analysis, evaluation and charts |
-| `test_similar_champions.py` | Tests |
+| `update_data.py` | Downloads the current champion data |
+| `test_*.py` | Tests |
 
 ## How it works
 
@@ -64,13 +65,13 @@ There is no ground truth for "similar", so two proxies are measured on the 5 nea
 
 | Setting | Same primary class (`herotype`) | Same secondary class (`alttype`) |
 |---|---|---|
-| All weights equal | 0.729 | 0.483 |
-| Final weights, without `role` | 0.751 | 0.525 |
-| Final weights | 0.770 | 0.536 |
+| All weights equal | 0.758 | 0.497 |
+| Final weights, without `role` | 0.769 | 0.538 |
+| Final weights | 0.791 | 0.544 |
 
 `herotype` is removed from the features when the first score is computed, and `alttype` is not used by the model at all.
 
-The playstyle and position weights were checked on held-out champions: weights tuned on the rest did not beat the fixed ones (0.648 vs 0.653, averaged over both measures).
+The playstyle and position weights were checked on held-out champions: weights tuned on the rest did not beat the fixed ones (0.663 vs 0.668, averaged over both measures).
 
 ![Effect of feature weighting](images/knn_weight_comparison.png)
 
@@ -82,14 +83,22 @@ The playstyle and position weights were checked on held-out champions: weights t
 
 ## Limitations
 
-- The data is a snapshot of patch 25.11. Champions released later and later balance changes are not included.
+- The data is a snapshot from patch 26.24. Later champions and balance changes are only included after running `update_data.py`.
 - The scores measure class similarity, not what players consider similar.
 - The class and role weights are a design choice. These scores keep rising as class counts for more, so they cannot pick a sensible value.
 
 ## Data
 
-`lolchamp.csv` comes from [Patch 25.11 League of Legends Champion Data (2025)](https://www.kaggle.com/datasets/laurenainsleyhaines/patch-25-11-league-of-legends-champion-data-2025) on Kaggle, which was scraped from the League of Legends Wiki on June 5, 2025. Kaggle lists it as CC0 (public domain).
+`lolchamp.csv` uses material from [Module:ChampionData/data](https://wiki.leagueoflegends.com/en-us/Module:ChampionData/data) on the League of Legends Wiki, as last edited on 8 December 2026 (patch 26.24). The data was converted to CSV, and fields the project does not need were left out.
+
+To update it after a new patch:
+
+```
+python update_data.py
+```
+
+The file is only replaced if the new data passes the checks. The scores above and the saved notebook results do not update by themselves, so run the notebook again afterwards.
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The dataset keeps its own CC0 license.
+The code is released under the [MIT License](LICENSE). `lolchamp.csv` is not covered by it: like the wiki content it comes from, it is licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
