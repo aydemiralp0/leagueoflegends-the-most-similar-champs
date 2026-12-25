@@ -1,6 +1,6 @@
 # League of Legends Champion Similarity
 
-Finds the League of Legends champions most similar to a given champion, using K-Nearest Neighbors (KNN) on their stats, playstyle ratings, class and positions. The notebook also includes a short exploratory analysis of the data. Its comments and text are in Turkish.
+Finds the League of Legends champions most similar to a given champion, using K-Nearest Neighbors (KNN) on their stats, playstyle ratings, class, role and positions. The notebook also includes a short exploratory analysis of the data. Its comments and text are in Turkish.
 
 ## Example
 
@@ -10,10 +10,10 @@ find_similar_champions('Irelia', df, weighted_features, knn)
 
 ```
         name herotype            role   distance
-0      Fiora  Fighter  {'Skirmisher'}  21.467537
-1    Camille  Fighter       {'Diver'}  21.868001
-2       Gwen  Fighter  {'Skirmisher'}  23.971251
-3     Yorick  Fighter  {'Juggernaut'}  26.315844
+0    Camille  Fighter       {'Diver'}  21.868001
+1      Fiora  Fighter  {'Skirmisher'}  23.467537
+2       Gwen  Fighter  {'Skirmisher'}  25.971251
+3     Yorick  Fighter  {'Juggernaut'}  28.315844
 4  Jarvan IV  Fighter       {'Diver'}  28.637183
 ```
 
@@ -38,22 +38,25 @@ Run all cells, then call `find_similar_champions` with any champion. The dataset
 
 ## How it works
 
-1. **Data preparation:** parses the stats, fills missing values, and one-hot encodes class, resource, range type and damage type. Positions are multi-label encoded.
-2. **Scaling and weighting:** numeric features are standardized. Playstyle ratings and class count double, and positions count 1.5 times.
+1. **Data preparation:** parses the stats, fills missing values, and one-hot encodes class, resource, range type and damage type. Positions and roles are multi-label encoded.
+2. **Scaling and weighting:** numeric features are standardized. Playstyle ratings, class and role count double, and positions count 1.5 times.
 3. **KNN with Manhattan distance:** of the three metrics compared (cosine, Euclidean, Manhattan), Manhattan gave the best score.
 
 A champion's alternate forms (Mega Gnar, Kled & Skaarl) are never recommended for that same champion.
 
 ### Evaluation
 
-There is no ground truth for "similar", so two proxies are used:
+There is no ground truth for "similar", so two proxies are measured on the 5 nearest neighbors:
 
-| Measure | Unweighted | Weighted |
+| Setting | Same primary class (`herotype`) | Same secondary class (`alttype`) |
 |---|---|---|
-| Neighbors with the same class (`herotype`), k=3 | 0.740 | 0.771 |
-| Neighbors sharing at least one `role`, k=5 | 0.505 | 0.533 |
+| All weights equal | 0.729 | 0.483 |
+| Final weights, without `role` | 0.751 | 0.525 |
+| Final weights | 0.770 | 0.536 |
 
-`herotype` is removed from the features when the first score is computed, and `role` is not used by the model at all.
+`herotype` is removed from the features when the first score is computed, and `alttype` is not used by the model at all.
+
+The playstyle and position weights were checked on held-out champions: weights tuned on the rest did not beat the fixed ones (0.648 vs 0.653, averaged over both measures).
 
 ![Effect of feature weighting](images/knn_weight_comparison.png)
 
@@ -66,7 +69,8 @@ There is no ground truth for "similar", so two proxies are used:
 ## Limitations
 
 - The data is a snapshot of patch 25.11. Champions released later and later balance changes are not included.
-- The feature weights were chosen by hand.
+- The scores measure class similarity, not what players consider similar.
+- The class and role weights are a design choice. These scores keep rising as class counts for more, so they cannot pick a sensible value.
 
 ## Data
 
