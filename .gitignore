@@ -1,0 +1,12 @@
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Charts generated per champion (the Zed example is used in the README)
+images/similar_*.png
+!images/similar_Zed.png

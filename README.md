@@ -1,21 +1,73 @@
-## League of Legends Champion Similarity Recommendation System
+# League of Legends Champion Similarity
 
- This project uses the K-Nearest Neighbors (KNN) algorithm to find similarities between League of Legends champions. A recommendation system has been created based on the champions' statistics, roles,
- and other  attributes.
+Finds the League of Legends champions most similar to a given champion, using K-Nearest Neighbors (KNN) on their stats, playstyle ratings, class and positions. The notebook also includes a short exploratory analysis of the data. Its comments and text are in Turkish.
 
-# Features
+## Example
 
- Dataset: lolchamp.csv (obtained from Kaggle)
- Libraries used: pandas, sklearn, matplotlib
+```python
+find_similar_champions('Irelia', df, weighted_features, knn)
+```
 
- Attributes: Champion statistics (hp_base, dam_base, etc.), categorical data (herotype, role, etc.)
+```
+        name herotype            role   distance
+0      Fiora  Fighter  {'Skirmisher'}  21.467537
+1    Camille  Fighter       {'Diver'}  21.868001
+2       Gwen  Fighter  {'Skirmisher'}  23.971251
+3     Yorick  Fighter  {'Juggernaut'}  26.315844
+4  Jarvan IV  Fighter       {'Diver'}  28.637183
+```
 
- Algorithm: KNN (with cosine distance)
+A smaller distance means a more similar champion. Names are matched loosely, so `'Lee Sin'`, `'leesin'` and `"Kha'Zix"` all work, and a misspelled name returns suggestions.
 
- Output: Lists the 5 most similar champions for a given champion.
+`plot_similar_champions('Zed', df, weighted_features, knn)` draws the same result as a chart and saves it to `images/`:
 
-# Install the required libraries:
-pip install pandas numpy sklearn matplotlib
+![Champions most similar to Zed](images/similar_Zed.png)
 
-# Download the dataset: Kaggle LoL Champion Data
-link = https://www.kaggle.com/datasets/laurenainsleyhaines/patch-25-11-league-of-legends-champion-data-2025
+## Setup
+
+Use Python 3.12. The pinned package versions may not install on newer Python versions.
+
+```
+git clone https://github.com/aydemiralp0/leagueoflegends-the-most-similar-champs.git
+cd leagueoflegends-the-most-similar-champs
+pip install -r requirements.txt
+jupyter notebook code.ipynb
+```
+
+Run all cells, then call `find_similar_champions` with any champion. The dataset is already in the repository.
+
+## How it works
+
+1. **Data preparation:** parses the stats, fills missing values, and one-hot encodes class, resource, range type and damage type. Positions are multi-label encoded.
+2. **Scaling and weighting:** numeric features are standardized. Playstyle ratings and class count double, and positions count 1.5 times.
+3. **KNN with Manhattan distance:** of the three metrics compared (cosine, Euclidean, Manhattan), Manhattan gave the best score.
+
+A champion's alternate forms (Mega Gnar, Kled & Skaarl) are never recommended for that same champion.
+
+### Evaluation
+
+There is no ground truth for "similar", so two proxies are used:
+
+| Measure | Unweighted | Weighted |
+|---|---|---|
+| Neighbors with the same class (`herotype`), k=3 | 0.740 | 0.771 |
+| Neighbors sharing at least one `role`, k=5 | 0.505 | 0.533 |
+
+`herotype` is removed from the features when the first score is computed, and `role` is not used by the model at all.
+
+![Effect of feature weighting](images/knn_weight_comparison.png)
+
+## Exploratory analysis
+
+| Damage by difficulty | Damage by range type | Difficulty by position |
+|---|---|---|
+| ![Damage by difficulty](images/diff_damage.png) | ![Damage by range type](images/range_damage.png) | ![Difficulty by position](images/pos_diff.png) |
+
+## Limitations
+
+- The data is a snapshot of patch 25.11. Champions released later and later balance changes are not included.
+- The feature weights were chosen by hand.
+
+## Data
+
+`lolchamp.csv` comes from [Patch 25.11 League of Legends Champion Data (2025)](https://www.kaggle.com/datasets/laurenainsleyhaines/patch-25-11-league-of-legends-champion-data-2025) on Kaggle, which was scraped from the League of Legends Wiki on June 5, 2025. Kaggle lists it as CC0 (public domain).

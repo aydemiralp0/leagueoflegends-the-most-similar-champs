@@ -1,0 +1,6 @@
+# Use Python 3.12: the notebook's saved results were produced with these versions
+numpy==1.26.4
+pandas==2.2.2
+matplotlib==3.9.2
+scikit-learn==1.5.1
+notebook>=7.2,<8
