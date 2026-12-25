@@ -4,22 +4,31 @@ Finds the League of Legends champions most similar to a given champion, using K-
 
 ## Example
 
+```
+python similar_champions.py "Lee Sin"
+```
+
+```
+    name herotype              role  distance
+ Ambessa  Fighter Diver, Skirmisher     21.66
+     Zed Assassin          Assassin     26.11
+Xin Zhao  Fighter             Diver     26.40
+ Hecarim  Fighter             Diver     28.24
+  Rengar Assassin   Assassin, Diver     28.25
+```
+
+A smaller distance means a more similar champion. Names are matched loosely, so `"Lee Sin"`, `"leesin"` and `"Kha'Zix"` all work, and a misspelled name returns suggestions. Use `-n` to change how many champions are listed.
+
+From Python:
+
 ```python
-find_similar_champions('Irelia', df, weighted_features, knn)
+import similar_champions as sc
+
+df, feats, knn = sc.build_model()
+sc.find_similar_champions('Lee Sin', df, feats, knn, n=5)
 ```
 
-```
-        name herotype            role   distance
-0    Camille  Fighter       {'Diver'}  21.868001
-1      Fiora  Fighter  {'Skirmisher'}  23.467537
-2       Gwen  Fighter  {'Skirmisher'}  25.971251
-3     Yorick  Fighter  {'Juggernaut'}  28.315844
-4  Jarvan IV  Fighter       {'Diver'}  28.637183
-```
-
-A smaller distance means a more similar champion. Names are matched loosely, so `'Lee Sin'`, `'leesin'` and `"Kha'Zix"` all work, and a misspelled name returns suggestions.
-
-`plot_similar_champions('Zed', df, weighted_features, knn)` draws the same result as a chart and saves it to `images/`:
+The notebook can also draw the result as a chart:
 
 ![Champions most similar to Zed](images/similar_Zed.png)
 
@@ -31,10 +40,15 @@ Use Python 3.12. The pinned package versions may not install on newer Python ver
 git clone https://github.com/aydemiralp0/leagueoflegends-the-most-similar-champs.git
 cd leagueoflegends-the-most-similar-champs
 pip install -r requirements.txt
-jupyter notebook code.ipynb
 ```
 
-Run all cells, then call `find_similar_champions` with any champion. The dataset is already in the repository.
+The dataset is already in the repository. To open the analysis, run `jupyter notebook code.ipynb`. To run the tests, run `python -m pytest`.
+
+| File | Contents |
+|---|---|
+| `similar_champions.py` | Data preparation, model, recommendations and command line |
+| `code.ipynb` | Exploratory analysis, evaluation and charts |
+| `test_similar_champions.py` | Tests |
 
 ## How it works
 
