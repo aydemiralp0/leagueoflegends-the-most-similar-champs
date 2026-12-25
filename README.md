@@ -71,3 +71,7 @@ There is no ground truth for "similar", so two proxies are used:
 ## Data
 
 `lolchamp.csv` comes from [Patch 25.11 League of Legends Champion Data (2025)](https://www.kaggle.com/datasets/laurenainsleyhaines/patch-25-11-league-of-legends-champion-data-2025) on Kaggle, which was scraped from the League of Legends Wiki on June 5, 2025. Kaggle lists it as CC0 (public domain).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The dataset keeps its own CC0 license.
